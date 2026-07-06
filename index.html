@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Braven · Sidebar Color Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ─────────────────────────────────────────────────────────────
+         Braven tokens (from packages/frontend/app/globals.css :root)
+         ───────────────────────────────────────────────────────────── */
+      :root {
+        --ink: #132441;          /* Deep Current navy */
+        --muted-ink: #42566a;    /* Deep Current 4 */
+        --signal: #0077ff;       /* Signal Blue — the one action color */
+        --signal-hover: #0064d6;
+        --core: #005796;         /* Core Stream — active nav text */
+        --porcelain-1: #f5f6f9;  /* canvas + current sidebar */
+        --porcelain-2: #ebeef2;
+        --porcelain-3: #dfe4ea;
+        --porcelain-4: #d0d7e0;  /* hairline border */
+        --primary-soft: #e2efff; /* active row fill */
+        --card: #ffffff;
+        --page-bg: #eef1f5;
+        --page-bg-2: #e7ebf2;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        color: var(--ink);
+        font-family: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(1200px 700px at 12% -10%, #ffffff 0%, transparent 60%),
+          linear-gradient(180deg, var(--page-bg) 0%, var(--page-bg-2) 100%);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap { max-width: 1360px; margin: 0 auto; padding: 40px 32px 72px; }
+
+      /* ── Page header ── */
+      .lede { max-width: 780px; }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+        color: var(--signal); margin-bottom: 14px;
+      }
+      .eyebrow .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--signal); }
+      h1.title { margin: 0 0 12px; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+      h1.title .accent { color: var(--signal); }
+      .subtitle { margin: 0; font-size: 17px; line-height: 1.55; color: var(--muted-ink); }
+      .subtitle b { color: var(--ink); font-weight: 700; }
+
+      /* ── Control bar ── */
+      .controls {
+        margin: 30px 0 22px; padding: 18px; border-radius: 18px;
+        background: rgba(255,255,255,0.72); border: 1px solid rgba(19,36,65,0.08);
+        box-shadow: 0 1px 2px rgba(19,36,65,0.05), 0 12px 34px rgba(19,36,65,0.06);
+        backdrop-filter: blur(6px);
+      }
+      .controls .label {
+        font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+        color: #7688a0; margin-bottom: 12px;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 10px;
+        padding: 8px 14px 8px 8px; border-radius: 999px; cursor: pointer;
+        border: 1.5px solid rgba(19,36,65,0.10); background: #fff;
+        font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink);
+        transition: border-color .16s, box-shadow .16s, transform .12s;
+      }
+      .chip:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(19,36,65,0.10); }
+      .chip .sw { width: 26px; height: 26px; border-radius: 999px; border: 1px solid rgba(19,36,65,0.14); flex: none; }
+      .chip .tag {
+        font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+        padding: 2px 6px; border-radius: 6px; margin-left: 2px;
+      }
+      .chip.is-active { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(0,119,255,0.16); }
+      .chip .cur {
+        font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #8a97a8;
+        border: 1px solid #d7dde6; border-radius: 5px; padding: 1px 5px;
+      }
+
+      /* ── Stage: live app mockup + info panel ── */
+      .stage { display: grid; grid-template-columns: minmax(0,1fr) 316px; gap: 22px; align-items: start; }
+      @media (max-width: 1120px) { .stage { grid-template-columns: 1fr; } }
+
+      .device {
+        border-radius: 20px; overflow: hidden;
+        border: 1px solid rgba(19,36,65,0.10);
+        box-shadow: 0 2px 4px rgba(19,36,65,0.05), 0 30px 70px rgba(19,36,65,0.16);
+        background: var(--m-canvas);
+      }
+      .device-bar {
+        height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 15px;
+        background: #f2f4f8; border-bottom: 1px solid rgba(19,36,65,0.07);
+      }
+      .device-bar i { width: 11px; height: 11px; border-radius: 999px; background: #d3dae4; display: block; }
+      .device-bar i:nth-child(1){ background:#f0a8a0; } .device-bar i:nth-child(2){ background:#f4ce8c; } .device-bar i:nth-child(3){ background:#a7d9ae; }
+      .device-bar .url { margin-left: 14px; font-size: 12px; color: #93a1b4; font-weight: 600; }
+
+      /* app shell themed via CSS vars set on .app */
+      .app { display: grid; grid-template-columns: var(--sb-w, 246px) minmax(0,1fr); min-height: 660px; }
+
+      /* ── SIDEBAR (themed) ── */
+      .sb {
+        position: relative; display: flex; flex-direction: column;
+        background: var(--m-sb);
+        color: var(--m-fg);
+        border-right: 1px solid var(--m-border);
+        box-shadow: var(--m-shadow, none);
+        z-index: 2;
+      }
+      .sb-brand { display: flex; align-items: center; gap: 10px; padding: 18px 12px 14px 14px; }
+      .sb-logo { width: 30px; height: 30px; flex: none; display: grid; place-items: center; }
+      .sb-logo svg { width: 30px; height: 24px; }
+      .sb-org { min-width: 0; }
+      .sb-org b { display: block; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--m-fg); }
+      .sb-org small { display: block; font-size: 11.5px; color: var(--m-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sb-chevron { margin-left: auto; color: var(--m-muted); opacity: .8; }
+
+      .sb-nav { flex: 1; overflow: hidden; padding: 2px 12px 8px; }
+      .sb-sec { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--m-muted); opacity: .78; padding: 4px 12px 4px; }
+      .sb-div { height: 1px; background: var(--m-border); margin: 8px 4px; opacity: .9; }
+
+      .row {
+        position: relative; display: flex; align-items: center; gap: 12px;
+        height: 36px; padding: 0 12px; border-radius: 8px;
+        font-size: 14px; font-weight: 500; color: var(--m-fg); opacity: .92;
+        cursor: default; transition: background .14s, color .14s;
+      }
+      .row svg { width: 18px; height: 18px; flex: none; stroke-width: 1.9; }
+      .row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .row:hover { background: var(--m-hover); opacity: 1; }
+      .row.active {
+        background: var(--m-active-fill); color: var(--m-active-text); font-weight: 600; opacity: 1;
+      }
+      .row.active::before {
+        content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+        width: 3px; height: 20px; border-radius: 999px; background: var(--m-bar, var(--signal));
+      }
+
+      .sb-foot { padding: 8px 12px 14px; border-top: 1px solid var(--m-border); display: grid; gap: 6px; }
+      .sb-user { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 10px; }
+      .sb-user:hover { background: var(--m-hover); }
+      .sb-ava {
+        width: 32px; height: 32px; border-radius: 999px; flex: none; display: grid; place-items: center;
+        font-size: 12px; font-weight: 800; color: #132441;
+        background: radial-gradient(120% 120% at 18% 20%, #e4fdff 0%, #f7ffff 40%, #fffae1 82%, #e4fdff 100%);
+        border: 1px solid var(--m-border);
+      }
+      .sb-user .u { min-width: 0; }
+      .sb-user .u b { display: block; font-size: 12.5px; font-weight: 700; color: var(--m-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sb-user .u small { display: block; font-size: 11px; color: var(--m-muted); }
+      .sb-user .more { margin-left: auto; color: var(--m-muted); font-weight: 700; }
+
+      /* ── CONTENT: the REAL home — Field Atmos gradient + presence hero.
+           The gradient (--m-canvas) is LOCKED to the real bg-hero-stage token;
+           only the rail changes. No dot grid, no cards — that was the old home. ── */
+      .content { background: var(--m-canvas); min-width: 0; position: relative; overflow: hidden; }
+      .content-inner { position: relative; padding: 26px 40px 20px; height: 100%; display: flex; flex-direction: column; }
+      .viewing {
+        align-self: flex-end; display: inline-flex; align-items: center; gap: 8px;
+        padding: 7px 8px 7px 12px; border-radius: 999px; background: rgba(255,255,255,0.66);
+        border: 1px solid rgba(19,36,65,0.10); box-shadow: 0 1px 2px rgba(19,36,65,0.05);
+        font-size: 12.5px; font-weight: 600; color: var(--ink);
+      }
+      .viewing .eye { width: 15px; height: 15px; color: var(--signal); }
+      .hero-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .hero-mark { position: relative; width: 84px; height: 84px; margin-bottom: 20px; display: grid; place-items: center; }
+      .hero-mark .halo { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; transform: translate(-50%,-50%); border-radius: 999px; background: radial-gradient(closest-side, rgba(0,119,255,0.12), transparent 70%); }
+      .hero-mark svg { position: relative; width: 84px; height: 66px; }
+      .eyebrow-hero { margin: 0 0 14px; font-size: 14px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--signal); }
+      .hero-h1 { margin: 0; font-size: 44px; line-height: 1.08; font-weight: 800; letter-spacing: -0.028em; color: var(--ink); max-width: 620px; }
+      .hero-h1 span { color: var(--signal); }
+      .composer2 {
+        margin: 32px auto 0; width: 100%; max-width: 720px; border-radius: 20px; text-align: left;
+        background: rgba(255,255,255,0.94); border: 1px solid var(--porcelain-4);
+        box-shadow: 0 1px 2px rgba(19,36,65,0.05), 0 16px 44px rgba(19,36,65,0.09);
+        padding: 20px 20px 13px;
+      }
+      .composer2 .ph { font-size: 16px; color: #7c8ba0; min-height: 44px; }
+      .composer2 .bar { display: flex; align-items: center; gap: 10px; }
+      .composer2 .plus { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--muted-ink); }
+      .composer2 .plus svg { width: 18px; height: 18px; }
+      .composer2 .std { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--porcelain-4); font-size: 13.5px; font-weight: 600; color: var(--ink); }
+      .composer2 .spacer { flex: 1; }
+      .composer2 .mic, .composer2 .send { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--muted-ink); }
+      .composer2 .mic svg, .composer2 .send svg { width: 17px; height: 17px; }
+      .chips2 { margin: 22px auto 0; display: flex; gap: 12px; justify-content: center; }
+      .chips2 .pill2 { width: 74px; height: 30px; border-radius: 999px; background: rgba(255,255,255,0.5); border: 1px solid rgba(19,36,65,0.10); }
+      .hero-foot { text-align: center; font-size: 12.5px; color: var(--muted-ink); opacity: .78; padding-top: 8px; }
+
+      /* ── Info panel ── */
+      .info { border-radius: 18px; background: #fff; border: 1px solid rgba(19,36,65,0.09); box-shadow: 0 1px 2px rgba(19,36,65,0.05), 0 14px 34px rgba(19,36,65,0.07); overflow: hidden; position: sticky; top: 20px; }
+      .info-head { padding: 18px 18px 16px; display: flex; gap: 14px; align-items: center; border-bottom: 1px solid #eef1f5; }
+      .info-sw { width: 46px; height: 46px; border-radius: 12px; flex: none; border: 1px solid rgba(19,36,65,0.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4); }
+      .info-head h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+      .info-head .fam { font-size: 11.5px; font-weight: 600; color: var(--muted-ink); margin-top: 2px; }
+      .info-head .hex { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; color: #7688a0; margin-top: 3px; }
+      .info-body { padding: 16px 18px 20px; display: grid; gap: 14px; }
+      .frow { display: grid; gap: 3px; }
+      .frow .k { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8a97a8; }
+      .frow .v { font-size: 13px; line-height: 1.45; color: var(--ink); }
+      .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+      .badge { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+      .badge.ok { background: #e2f6ec; color: #1b7a53; }
+      .badge.warn { background: #fdf1d8; color: #9a6b06; }
+      .badge.brand { background: var(--primary-soft); color: var(--core); }
+      .badge.rec { background: #0077ff; color: #fff; }
+
+      /* ── Gallery ── */
+      .gal-head { margin: 48px 0 18px; }
+      .gal-head h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+      .gal-head p { margin: 0; font-size: 14px; color: var(--muted-ink); }
+      .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      @media (max-width: 1120px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 620px) { .gallery { grid-template-columns: 1fr; } }
+      .thumb {
+        border-radius: 14px; overflow: hidden; cursor: pointer; background: #fff;
+        border: 1px solid rgba(19,36,65,0.10); box-shadow: 0 1px 2px rgba(19,36,65,0.05), 0 8px 20px rgba(19,36,65,0.06);
+        transition: transform .14s, box-shadow .14s, border-color .14s;
+      }
+      .thumb:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(19,36,65,0.14); border-color: rgba(0,119,255,0.4); }
+      .thumb.is-active { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(0,119,255,0.18), 0 12px 30px rgba(19,36,65,0.14); }
+      .t-app { display: grid; grid-template-columns: 92px 1fr; height: 150px; }
+      .t-sb { padding: 10px 8px; display: flex; flex-direction: column; gap: 5px; border-right: 1px solid var(--tt-border); }
+      .t-brand { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+      .t-mark { width: 15px; height: 12px; }
+      .t-name { height: 6px; width: 44px; border-radius: 3px; background: var(--tt-fg); opacity: .32; }
+      .t-row { height: 8px; border-radius: 3px; background: var(--tt-fg); opacity: .22; }
+      .t-row.a { background: var(--tt-active-fill); opacity: 1; position: relative; height: 13px; }
+      .t-row.a::before { content:""; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:2px; height:8px; border-radius:2px; background: var(--tt-bar); }
+      .t-content { background: var(--tt-canvas); position: relative; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+      .t-mark2 { width: 16px; height: 12px; margin-bottom: 2px; }
+      .t-h { height: 5px; width: 34px; border-radius: 3px; background: var(--signal); opacity: .75; }
+      .t-h2 { height: 8px; width: 78px; border-radius: 4px; background: var(--ink); opacity: .8; }
+      .t-comp { margin-top: 6px; width: 80%; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.85); border: 1px solid var(--porcelain-4); box-shadow: 0 1px 3px rgba(19,36,65,0.06); }
+      .t-meta { display: flex; align-items: center; gap: 8px; padding: 11px 13px; border-top: 1px solid #eef1f5; }
+      .t-meta .sw { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(19,36,65,0.14); flex: none; }
+      .t-meta b { font-size: 13px; font-weight: 700; }
+      .t-meta .tag { margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; }
+
+      .foot-note { margin-top: 40px; padding: 20px 22px; border-radius: 16px; background: rgba(255,255,255,0.7); border: 1px solid rgba(19,36,65,0.08); font-size: 13.5px; line-height: 1.6; color: var(--muted-ink); }
+      .foot-note b { color: var(--ink); }
+      .reco {
+        display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start;
+        margin: 0 0 22px; padding: 18px 20px; border-radius: 16px;
+        background: linear-gradient(120deg, #0a1c34 0%, #132441 60%, #16305a 100%); color: #eef3fb;
+        box-shadow: 0 14px 40px rgba(19,36,65,0.28);
+      }
+      .reco .star { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,0.10); color: #7dbcff; }
+      .reco .star svg { width: 22px; height: 22px; }
+      .reco h4 { margin: 0 0 5px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #7dbcff; }
+      .reco p { margin: 0; font-size: 14px; line-height: 1.55; color: #dbe5f3; }
+      .reco p b { color: #fff; }
+      .reco .pk { color: #8fc4ff; font-weight: 700; }
+      .trend { margin: 24px 0 0; padding: 18px 20px; border-radius: 16px; background: linear-gradient(115deg,#eafbfe, #f7ffff 55%, #fffbe9); border: 1px solid #dbe9ec; font-size: 13.5px; line-height: 1.6; color: var(--muted-ink); }
+      .trend b { color: var(--ink); }
+      .trend .k { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #4a8; display: block; margin-bottom: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="lede">
+        <span class="eyebrow"><span class="dot"></span> Braven · Sidebar Color Lab</span>
+        <h1 class="title">How the sidebar reads in <span class="accent">every color</span></h1>
+        <p class="subtitle">
+          The real Braven sidebar rendered against the <b>actual home background — the Field Atmos gradient</b>
+          (cyan → white → cream), locked for every option so you judge each rail against the true canvas. Today the rail is
+          a flat <b>Porcelain #f5f6f9</b> sitting beside that luminous gradient. Click any option to re-theme the rail.
+          <b>White</b> is the ask — and against the tinted gradient (not the flat gray I wrongly used before) it reads
+          clean. The nav is shown expanded so the color is actually judgeable.
+        </p>
+      </div>
+
+      <div class="controls">
+        <div class="label">Sidebar background — pick one</div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="reco">
+        <span class="star">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z"/></svg>
+        </span>
+        <div>
+          <h4>Designer's recommendation — judged against the real Field Atmos gradient</h4>
+          <p>
+            Correcting my earlier call: I'd wrongly tested white against a <i>flat gray</i> canvas, where it merged. The
+            real home is a <b>luminous, tinted gradient</b> — so a clean <span class="pk">White</span> rail actually reads
+            crisp and intentional, separated by <b>hue</b> plus a soft hairline. Your instinct was right: <b>White is the
+            recommendation</b> — brightest, most brand-forward, and it frames the colorful stage cleanly. If you'd rather
+            the rail feel <b>grounded</b> (a settled surface, not a bright panel), <b>Cloud (#ebeef2)</b> steps it one cool
+            notch down. <b>Deep Current</b> (navy) is the bold end. My pick: <b>White</b>, with <b>Cloud</b> as the calmer
+            runner-up.
+          </p>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="device">
+          <div class="device-bar"><i></i><i></i><i></i><span class="url">app.braven.io / inicio</span></div>
+          <div class="app" id="app">
+            <!-- SIDEBAR -->
+            <aside class="sb">
+              <div class="sb-brand">
+                <span class="sb-logo" id="brandLogo"></span>
+                <span class="sb-org"><b>Demo Organization</b><small>Espacio de trabajo nativo</small></span>
+                <span class="sb-chevron">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
+                </span>
+              </div>
+              <nav class="sb-nav" id="nav"></nav>
+              <div class="sb-foot">
+                <div class="sb-user">
+                  <span class="sb-ava">U</span>
+                  <span class="u"><b>user@sytrex.io</b><small>Super admin</small></span>
+                  <span class="more">···</span>
+                </div>
+              </div>
+            </aside>
+            <!-- CONTENT: real Braven home — Field Atmos gradient + presence hero -->
+            <section class="content">
+              <div class="content-inner">
+                <div class="viewing">
+                  <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  Viewing as Admin
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;color:#7688a0"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+                <main class="hero-wrap">
+                  <div class="hero-mark"><span class="halo"></span><span id="heroMark"></span></div>
+                  <p class="eyebrow-hero">Good afternoon, there</p>
+                  <h1 class="hero-h1">Let's work on your <span>next task</span></h1>
+                  <div class="composer2">
+                    <div class="ph">Quote a risk, pull a bordereau, or just think out loud</div>
+                    <div class="bar">
+                      <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                      <span class="std">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10V4a2 2 0 0 0-4 0v9"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-6.5-3.3L2 15"/></svg>
+                        Standard
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="m6 9 6 6 6-6"/></svg>
+                      </span>
+                      <span class="spacer"></span>
+                      <span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span>
+                      <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+                    </div>
+                  </div>
+                  <div class="chips2"><span class="pill2"></span><span class="pill2"></span><span class="pill2"></span><span class="pill2"></span></div>
+                </main>
+                <div class="hero-foot">Braven is AI and can make mistakes. Please double-check responses.</div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- INFO PANEL -->
+        <aside class="info">
+          <div class="info-head">
+            <span class="info-sw" id="iSw"></span>
+            <div><h3 id="iName">—</h3><div class="fam" id="iFam"></div><div class="hex" id="iHex"></div></div>
+          </div>
+          <div class="info-body">
+            <div class="badges" id="iBadges"></div>
+            <div class="frow"><span class="k">Why it works</span><span class="v" id="iWhy"></span></div>
+            <div class="frow"><span class="k">Separation from canvas</span><span class="v" id="iSep"></span></div>
+            <div class="frow"><span class="k">Contrast / accessibility</span><span class="v" id="iContrast"></span></div>
+            <div class="frow"><span class="k">Trend / precedent</span><span class="v" id="iTrend"></span></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="trend" id="trendBox">
+        <span class="k">What the 2026 landscape says</span>
+        <span id="trendText">The dominant SaaS sidebar trend is <b>not</b> flat pure-white chrome — it's <b>cool tinted near-whites</b> (the zinc/slate family) that map directly onto Braven's navy-tinted Porcelain scale; warm creams belong to a separate camp Braven should avoid. Two premium patterns win: the <b>light-monochrome, near-borderless</b> school (Linear / Stripe / Attio — sidebar and canvas one faint step apart, separated by a hairline or surface offset) and the <b>elevated-white-panel-on-a-slightly-darker-canvas</b> move (shadcn floating/inset), the single most-cited premium pattern. A pure-white sidebar is on-trend only when it's doing work against a contrasting canvas or via elevation — flat white-on-white reads dated and clinical. Across the reference class the discipline is <b>restraint</b>: neutral chrome + one accent, nav deliberately receding so content leads — exactly Braven's Signal-Blue-and-flat-fills posture. Dark navy rails remain a real but more traditional enterprise/dev-tools cue that signals trust at the cost of feeling heavier.</span>
+      </div>
+
+      <div class="gal-head">
+        <h2>All options, side by side</h2>
+        <p>Same rail, same content — only the background changes. Click any card to load it into the live view above.</p>
+      </div>
+      <div class="gallery" id="gallery"></div>
+
+      <div class="foot-note">
+        <b>How to read this:</b> the content area is the <b>real Braven home — the Field Atmos gradient</b> (cyan → white
+        → cream) with the breathing mark and composer — held fixed for every option so only the rail changes. That's the
+        honest way to judge a chrome color: against the exact product surface it frames. Every option keeps Braven's ink
+        (#132441), one Signal Blue action color (#0077ff), and the pale-blue active row, so the identity never drifts.
+        Because the canvas is tinted, light rails (White, Soft White) separate by hue and read crisp; a cool step darker
+        (Cloud, Mist) reads more grounded; navy (Deep Current) separates hardest. The nav is shown expanded so the rail
+        color is judgeable — in the live app the home opens with it collapsed.
+      </div>
+    </div>
+
+    <script>
+      // Braven "3" logo mark — recolors via currentColor
+      function bravenMark(color) {
+        return '<svg viewBox="0 0 34 26" fill="'+color+'" aria-hidden="true">'
+          + '<rect x="0" y="0" width="31" height="8" rx="4"/>'
+          + '<rect x="0" y="9" width="20" height="8" rx="4"/>'
+          + '<rect x="0" y="18" width="31" height="8" rx="4"/></svg>';
+      }
+
+      // icon set (stroke, currentColor)
+      var I = {
+        home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>',
+        task:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/>',
+        routines:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="15" r="3"/><path d="M12 13.5V15l1 .8"/>',
+        agent:'AGENT',
+        plug:'<path d="M12 22v-5M9 8V2M15 8V2M7 8h10v4a5 5 0 0 1-10 0z"/>',
+        grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+        file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+        workflow:'<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/>',
+        table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+        database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+        user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+        lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+        play:'<circle cx="12" cy="12" r="9"/><path d="m10 9 5 3-5 3z"/>',
+        wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-.7-.7-2.5z"/>'
+      };
+      function icon(name){
+        if(name==='agent') return bravenMark('currentColor');
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+I[name]+'</svg>';
+      }
+
+      // Faithful super-admin nav (from types/constants.tsx section grouping)
+      var NAV = [
+        { sec:null, items:[ {i:'home',t:'Inicio',active:true} ] },
+        { sec:null, items:[ {i:'task',t:'Tareas'},{i:'routines',t:'Rutinas'},{i:'agent',t:'Agente'},{i:'plug',t:'Integraciones'} ] },
+        { sec:null, items:[ {i:'grid',t:'Páginas'},{i:'file',t:'Bordereaux', sub:true},{i:'file',t:'Exposure Map', sub:true} ] },
+        { sec:'Admin', items:[ {i:'user',t:'Gestión de Equipo'} ] },
+        { sec:'Operate', items:[ {i:'bell',t:'Alertas'},{i:'file',t:'Archivos'},{i:'workflow',t:'Builder'},{i:'table',t:'Esquema'},{i:'database',t:'Datos'},{i:'lock',t:'Permisos'},{i:'play',t:'Eventos de runtime'},{i:'wrench',t:'Back office'} ] }
+      ];
+
+      // The main content area is LOCKED to the REAL home background (the
+      // Field Atmos radial gradient, --bg-hero-stage) so every rail is judged
+      // against the true, unchanging canvas. Only the rail moves.
+      var MAIN_BG = 'radial-gradient(120% 120% at 18% 20%, #e4fdff 0%, #f7ffff 40%, #fffae1 82%, #e4fdff 100%)';
+      var MAIN_LABEL = 'Field Atmos gradient (real home)';
+
+      // ── OPTIONS ── every option paints its rail against the SAME #f5f6f9
+      //    main area. Two honest camps emerge: rails at the canvas's own
+      //    luminance (white/soft) only lift via a shadow; rails a cool step
+      //    DARKER (Cloud/Mist/navy) read as a distinct surface on their own.
+      var OPTIONS = [
+        {
+          id:'white', name:'White', tag:'THE ASK', fam:'Neutral white', order:1, rec:true,
+          sb:'#ffffff', border:'#d3dae4', fg:'#132441', muted:'#42566a',
+          activeFill:'#c1e0ff', activeText:'#005796', hover:'#eef1f6', bar:'#0077ff', logo:'#132441',
+          shadow:'1px 0 0 rgba(255,255,255,.9), 10px 0 30px rgba(19,36,65,.09)', dark:false, onBrand:true,
+          contrast:'Text AAA on white (ink 15.5:1, muted 7.6:1); active 5.5:1. Against the Field Atmos gradient the rail separates by HUE + brightness (the gradient is tinted cyan/cream), reinforced by a soft hairline + shadow. Active fill needs the Signal-Blue bar.',
+          sep:'Here white works: the real background is a luminous, TINTED gradient, so a clean white rail reads as a crisp, intentional panel — not the white-on-flat-gray merge. The hairline + faint shadow define the edge.',
+          why:'Exactly your ask, and against the gradient it lands: brightest, cleanest, most brand-forward read. The rail feels like a distinct white surface framing the colorful stage.',
+          trend:'Clean white chrome beside a tinted/gradient canvas is the crisp, content-first look (Linear / Stripe light). White pops precisely because the canvas carries the color.'
+        },
+        {
+          id:'cloud', name:'Cloud', tag:'GROUNDED', fam:'Cool tinted neutral', order:2,
+          sb:'#ebeef2', border:'#dce2ea', fg:'#132441', muted:'#42566a',
+          activeFill:'#c1e0ff', activeText:'#005796', hover:'#dfe4ea', bar:'#0077ff', logo:'#132441',
+          shadow:'none', dark:false, onBrand:true,
+          contrast:'Text AAA (ink 14:1). A cool half-step darker than today\'s Porcelain, so the rail reads as its own defined surface beside the luminous gradient — no shadow needed. Active fill needs the Signal-Blue bar.',
+          sep:'The rail sits a notch below Porcelain, so against the bright Field Atmos gradient it feels grounded and clearly framed — more presence than white, still calm.',
+          why:'If you want the rail to feel like a settled, defined surface rather than a bright panel, Cloud gives it weight while staying dead-on the cool-navy system. The grounded alternative to White.',
+          trend:'Attio-style tinted nav beside a lighter/brighter workspace — a recognized 2026 premium pattern, tuned to Braven\'s Porcelain scale.'
+        },
+        {
+          id:'softwhite', name:'Soft White', tag:'SOFTER', fam:'Neutral white', order:3,
+          sb:'#fbfcfe', border:'#c9d1db', fg:'#132441', muted:'#42566a',
+          activeFill:'#c1e0ff', activeText:'#005796', hover:'#eef1f6', bar:'#0077ff', logo:'#132441',
+          shadow:'1px 0 0 rgba(255,255,255,.85), 10px 0 28px rgba(19,36,65,.09)', dark:false, onBrand:true,
+          contrast:'Text AAA (ink 15.4:1); active 5.5:1. Reads as white but a hair of blue kills the glare of pure #ffffff. Separates from the tinted gradient by hue like White, plus the soft hairline.',
+          sep:'A whisper cooler than pure white; against the luminous gradient it reads almost identically to White, just easier on the eyes for long data sessions.',
+          why:'The "#FAFAFA is the new white" move, kept cool. If pure white feels too clinical staring at a dense ops nav all day, this is the near-identical, calmer stand-in.',
+          trend:'Pure #ffffff is being retired as a large-surface color; the sourced replacement is a softer near-white — Braven\'s cool version, not a warm cream.'
+        },
+        {
+          id:'mist', name:'Mist', tag:'SUBTLE', fam:'Cool tinted neutral', order:4,
+          sb:'#eef1f6', border:'#dde3ec', fg:'#132441', muted:'#42566a',
+          activeFill:'#c1e0ff', activeText:'#005796', hover:'#e3e8f0', bar:'#0077ff', logo:'#132441',
+          shadow:'none', dark:false, onBrand:true,
+          contrast:'Text AAA. A whisper darker than Porcelain — the smallest step that reads as a defined rail against the gradient. Keep the #dde3ec seam; Signal-Blue bar for active.',
+          sep:'The gentlest step down from today\'s rail: barely darker, so it reads as present-but-quiet beside the bright gradient. Between White and Cloud.',
+          why:'If Cloud feels a touch too much and White feels too merged, Mist is the in-between — a barely-there cool step that frames the nav without any color statement.',
+          trend:'Cool-gray rails one faint step off the canvas are the enterprise default (Figma, Height) — invisible, dependable.'
+        },
+        {
+          id:'signal', name:'Faint Signal Wash', tag:'BRAND', fam:'Brand-tinted light', order:5,
+          sb:'#eef4fd', border:'#d8e2f1', fg:'#132441', muted:'#42566a',
+          activeFill:'#c1e0ff', activeText:'#005796', hover:'#e4ecf9', bar:'#0077ff', logo:'#0077ff',
+          shadow:'none', dark:false, onBrand:true,
+          contrast:'Text AAA (~14.5:1); active 5.5:1. A faint blue wash — against the cyan-leaning side of the gradient it stays subtle; keep the #d8e2f1 seam. Signal-Blue bar keeps active from competing with the wash.',
+          sep:'A whisper of the #0077ff action hue mixed into near-white — beside the gradient it reads as a faint, unmistakably-Braven-blue rail. Kept well below a solid blue panel.',
+          why:'The most expressive on-system move: ties the chrome to Braven\'s one action color without a color block, and it echoes the gradient\'s cyan side.',
+          trend:'2026 tinted-neutral guidance pegs sidebars as the canonical home for a faint brand wash (~30% of color distribution).'
+        },
+        {
+          id:'mint', name:'Aero Mint Wash', tag:'FRESH', fam:'Brand-tinted light', order:6,
+          sb:'#ebf7fa', border:'#d3e5e9', fg:'#132441', muted:'#42566a',
+          activeFill:'#c1e0ff', activeText:'#005796', hover:'#e0f0f3', bar:'#0077ff', logo:'#132441',
+          shadow:'none', dark:false, onBrand:true,
+          contrast:'Text AAA (~14.6:1); active 5.5:1. Mint echoes the gradient\'s own cyan, so near the top-left it can blend — keep the #d3e5e9 seam. Mint stays atmosphere-only; active stays Signal Blue.',
+          sep:'A pale pull of Aero Mint #e1fdff — the same family as the gradient\'s cyan corner, so the rail feels woven into the Field Atmos rather than distinct. Fresh, but low separation up top.',
+          why:'Cooler and airier than the Signal wash — it literally samples the brand atmosphere. Most cohesive with the gradient, but the least distinct as its own rail.',
+          trend:'Cool tinted-neutral chrome with a single atmospheric wash echoes Material\'s "tinted surfaces for depth" while staying flat.'
+        },
+        {
+          id:'deep', name:'Deep Current', tag:'BOLD', fam:'Dark / inverted', order:7,
+          sb:'#132441', border:'#0e1b33', fg:'#e8edf6', muted:'#a9b7cf',
+          activeFill:'#0f2f57', activeText:'#ffffff', hover:'#1c3050', bar:'#3d8bff', logo:'#ffffff',
+          shadow:'8px 0 30px rgba(19,36,65,.16)', dark:true, onBrand:true,
+          contrast:'Rail vs the #f5f6f9 canvas separates for free (14.3:1) — no divider needed. Label 13:1 AAA, muted 9:1 AAA, active white 13:1 AAA. Brighter Signal bar (#3d8bff) satisfies the 3:1 indicator rule.',
+          sep:'Maximum instant hierarchy from a full luminance inversion against the real canvas; the rail is unambiguously its own region, no border.',
+          why:'The boldest option — Braven\'s own ink as the chrome for a strong trust/stability signal. Heavier and less quiet than white; the enterprise foil to your white direction.',
+          trend:'"Dark navy rail on light canvas" is the enterprise/insurance school. Recognized, but reads more traditional/console than the calm content-first light patterns.'
+        },
+        {
+          id:'abyssal', name:'Abyssal Navy', tag:'DARKEST', fam:'Dark / inverted', order:8,
+          sb:'#02101f', border:'#0a1a2e', fg:'#e6edf7', muted:'#9fb0c9',
+          activeFill:'#0d2947', activeText:'#ffffff', hover:'#0c1c30', bar:'#3d8bff', logo:'#ffffff',
+          shadow:'8px 0 30px rgba(2,16,31,.20)', dark:true, onBrand:true,
+          contrast:'Rail vs the #f5f6f9 canvas 17.7:1 — separates for free. Label 16:1 AAA, muted 8:1 AAA, active white 13:1 AAA. Signal-Blue bar mandatory (fill barely differs from the near-black rail).',
+          sep:'Even deeper inversion than Deep Current; the rail nearly vanishes into darkness so the light content leads emphatically.',
+          why:'A near-black alternative for a more dramatic, high-contrast console feel — the darkest end of the spectrum to weigh against pure white.',
+          trend:'Dark-first rails are an on-trend developer/monitoring-tool cue for 2026 — the most "engineering console" end of the range.'
+        },
+        {
+          id:'porcelain', name:'Porcelain (today)', tag:'CURRENT', fam:'Cool tinted neutral', order:9,
+          sb:'#f5f6f9', border:'#d0d7e0', fg:'#132441', muted:'#42566a',
+          activeFill:'#c1e0ff', activeText:'#005796', hover:'#dfe4ea', bar:'#0077ff', logo:'#132441',
+          shadow:'none', dark:false, onBrand:true,
+          contrast:'Text AAA (ink 14.3:1). The flat Porcelain rail sits beside the luminous gradient — it reads as slightly flatter and cooler, held by the #d0d7e0 hairline. Active fill needs the Signal-Blue bar.',
+          sep:'Exactly today\'s look: a flat cool-gray rail against the bright Field Atmos gradient. The rail reads as the quiet, matte neighbour to the colorful stage.',
+          why:'Today\'s shipping look. Calm and cohesive; the rail recedes as flat chrome beside the gradient. The question is only whether to brighten it (White) or ground it (Cloud).',
+          trend:'A tinted near-white is itself the 2026 "cool tinted neutral" standard — Porcelain already embodies it; the only question is whether to lift or step the rail off it.'
+        }
+      ];
+      OPTIONS.sort(function(a,b){return a.order-b.order;});
+
+      function tagStyle(tag){
+        switch(tag){
+          case 'RECOMMENDED': return 'background:#0077ff;color:#fff';
+          case 'THE ASK': return 'background:#e2efff;color:#005796';
+          case 'LITERAL WHITE': return 'background:#e2efff;color:#005796';
+          case 'CURRENT': return 'background:#eef1f5;color:#7688a0';
+          case 'BOLD': return 'background:#132441;color:#fff';
+          case 'DARKEST': return 'background:#02101f;color:#cfe0ff';
+          case 'BRAND': return 'background:#e2efff;color:#0062cf';
+          default: return 'background:#eaf7ee;color:#1b7a53';
+        }
+      }
+
+      var app = document.getElementById('app');
+      var chips = document.getElementById('chips');
+      var gallery = document.getElementById('gallery');
+      var current = null;
+
+      function applyTheme(o){
+        current = o;
+        app.style.setProperty('--m-sb', o.sb);
+        app.style.setProperty('--m-canvas', MAIN_BG);
+        app.style.setProperty('--m-border', o.border);
+        app.style.setProperty('--m-fg', o.fg);
+        app.style.setProperty('--m-muted', o.muted);
+        app.style.setProperty('--m-active-fill', o.activeFill);
+        app.style.setProperty('--m-active-text', o.activeText);
+        app.style.setProperty('--m-hover', o.hover);
+        app.style.setProperty('--m-bar', o.bar);
+        app.style.setProperty('--m-shadow', o.shadow);
+        document.querySelector('.device').style.background = MAIN_BG;
+        document.getElementById('brandLogo').innerHTML = bravenMark(o.logo);
+        // info panel
+        document.getElementById('iName').textContent = o.name;
+        document.getElementById('iFam').textContent = o.fam;
+        document.getElementById('iHex').textContent = 'rail ' + o.sb + '   ·   main area: ' + MAIN_LABEL;
+        document.getElementById('iSw').style.background = o.sb;
+        document.getElementById('iWhy').textContent = o.why;
+        document.getElementById('iSep').textContent = o.sep;
+        document.getElementById('iContrast').textContent = o.contrast;
+        document.getElementById('iTrend').textContent = o.trend;
+        var b = '';
+        if(o.rec) b += '<span class="badge rec">★ Recommended</span>';
+        b += '<span class="badge '+(o.onBrand?'ok':'warn')+'">'+(o.onBrand?'On-brand ✓':'Off cool-navy ⚠')+'</span>';
+        b += '<span class="badge brand">'+o.fam+'</span>';
+        if(o.id==='porcelain') b += '<span class="badge warn">Shipping today</span>';
+        document.getElementById('iBadges').innerHTML = b;
+        // active states
+        document.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('is-active', c.dataset.id===o.id); });
+        document.querySelectorAll('.thumb').forEach(function(t){ t.classList.toggle('is-active', t.dataset.id===o.id); });
+      }
+
+      // build nav
+      var navHtml = '';
+      NAV.forEach(function(group, gi){
+        if(gi>0) navHtml += '<div class="sb-div"></div>';
+        if(group.sec) navHtml += '<div class="sb-sec">'+group.sec+'</div>';
+        group.items.forEach(function(it){
+          navHtml += '<div class="row'+(it.active?' active':'')+'"'+(it.sub?' style="height:32px;font-size:13px;opacity:.8;padding-left:34px"':'')+'>'
+            + (it.sub? '' : icon(it.i)) + '<span>'+it.t+'</span></div>';
+        });
+      });
+      document.getElementById('nav').innerHTML = navHtml;
+
+      // build chips
+      OPTIONS.forEach(function(o){
+        var c = document.createElement('button');
+        c.className='chip'; c.dataset.id=o.id;
+        var tagColor = tagStyle(o.tag);
+        c.innerHTML = '<span class="sw" style="background:'+o.sb+'"></span>'+o.name
+          + '<span class="tag" style="'+tagColor+'">'+o.tag+'</span>';
+        c.onclick=function(){ applyTheme(o); };
+        chips.appendChild(c);
+      });
+
+      // build gallery thumbnails
+      OPTIONS.forEach(function(o){
+        var t = document.createElement('div');
+        t.className='thumb'; t.dataset.id=o.id;
+        t.style.setProperty('--tt-border', o.border);
+        t.style.setProperty('--tt-fg', o.fg);
+        t.style.setProperty('--tt-canvas', MAIN_BG);
+        t.style.setProperty('--tt-active-fill', o.activeFill);
+        t.style.setProperty('--tt-bar', o.bar);
+        var rows='';
+        rows += '<div class="t-row a"></div>';
+        for(var k=0;k<5;k++) rows += '<div class="t-row" style="width:'+(58+(k%3)*16)+'px"></div>';
+        var tagColor = tagStyle(o.tag);
+        t.innerHTML =
+          '<div class="t-app">'
+          +  '<div class="t-sb" style="background:'+o.sb+'">'
+          +    '<div class="t-brand"><span class="t-mark">'+bravenMark(o.logo)+'</span><span class="t-name"></span></div>'
+          +    rows
+          +  '</div>'
+          +  '<div class="t-content">'
+          +    '<div class="t-mark2">'+bravenMark('#0077ff')+'</div>'
+          +    '<div class="t-h"></div><div class="t-h2"></div>'
+          +    '<div class="t-comp"></div>'
+          +  '</div>'
+          + '</div>'
+          + '<div class="t-meta"><span class="sw" style="background:'+o.sb+'"></span><b>'+o.name+'</b>'
+          +   '<span class="tag" style="'+tagColor+'">'+o.tag+'</span></div>';
+        t.onclick=function(){ applyTheme(o); window.scrollTo({top:0,behavior:'smooth'}); };
+        gallery.appendChild(t);
+      });
+
+      // hero mark is always Signal Blue (--hero-mark = --primary), independent of the rail
+      document.getElementById('heroMark').innerHTML = bravenMark('#0077ff');
+
+      // default: recommended
+      applyTheme(OPTIONS[0]);
+    </script>
+  </body>
+</html>
